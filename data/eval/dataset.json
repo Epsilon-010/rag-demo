@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How many vacation days does an employee get per year?",
+    "expected_source": "handbook.pdf"
+  },
+  {
+    "question": "What is the company's remote work policy?",
+    "expected_source": "handbook.pdf"
+  },
+  {
+    "question": "How is severance pay calculated?",
+    "expected_source": "handbook.pdf"
+  }
+]
