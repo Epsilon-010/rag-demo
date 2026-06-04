@@ -54,12 +54,12 @@ def test_query_rejects_empty_question():
 
 def test_ingest_rejects_non_pdf():
     response = client.post(
-        "/ingest", files={"file": ("notes.txt", b"hello", "text/plain")}
+        "/ingest", files={"files": ("notes.txt", b"hello", "text/plain")}
     )
     assert response.status_code == 400
 
 
-def test_ingest_accepts_pdf_and_enqueues_job(monkeypatch, tmp_path):
+def test_ingest_accepts_multiple_pdfs_and_enqueues_jobs(monkeypatch, tmp_path):
     class FakeTask:
         id = "job-123"
 
@@ -69,10 +69,17 @@ def test_ingest_accepts_pdf_and_enqueues_job(monkeypatch, tmp_path):
     app.dependency_overrides[get_settings] = lambda: Settings(upload_dir=str(tmp_path))
     try:
         response = client.post(
-            "/ingest", files={"file": ("doc.pdf", b"%PDF-1.4", "application/pdf")}
+            "/ingest",
+            files=[
+                ("files", ("a.pdf", b"%PDF-1.4", "application/pdf")),
+                ("files", ("b.pdf", b"%PDF-1.4", "application/pdf")),
+            ],
         )
     finally:
         app.dependency_overrides.clear()
 
     assert response.status_code == 202
-    assert response.json()["job_id"] == "job-123"
+    body = response.json()
+    assert len(body) == 2
+    assert body[0]["job_id"] == "job-123"
+    assert {item["filename"] for item in body} == {"a.pdf", "b.pdf"}

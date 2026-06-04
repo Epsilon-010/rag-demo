@@ -8,9 +8,9 @@ from llama_index.core.node_parser import (
     SemanticSplitterNodeParser,
     SentenceSplitter,
 )
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from pydantic import BaseModel
 
+from app.clients.embeddings import get_text_embedder
 from app.config import Settings, get_settings
 
 
@@ -21,14 +21,8 @@ class ParsedChunk(BaseModel):
 
 def _build_splitter(settings: Settings) -> NodeParser:
     if settings.chunking_strategy == "semantic":
-        embed_model = HuggingFaceEmbedding(
-            model_name=settings.embedding_model_name,
-            text_instruction=settings.embedding_passage_prefix,
-            query_instruction=settings.embedding_query_prefix,
-            normalize=True,
-        )
         return SemanticSplitterNodeParser(
-            embed_model=embed_model,
+            embed_model=get_text_embedder(),
             buffer_size=1,
             breakpoint_percentile_threshold=settings.semantic_breakpoint_percentile,
         )

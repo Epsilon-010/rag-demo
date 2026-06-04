@@ -31,7 +31,11 @@ class VectorStore(Protocol):
 
 class QdrantVectorStore:
     def __init__(self, settings: Settings) -> None:
-        self._client = QdrantClient(host=settings.qdrant_host, port=settings.qdrant_port)
+        self._client = QdrantClient(
+            host=settings.qdrant_host,
+            port=settings.qdrant_port,
+            check_compatibility=False,
+        )
         self._collection = settings.qdrant_collection
         self._dimension = settings.embedding_dimension
 

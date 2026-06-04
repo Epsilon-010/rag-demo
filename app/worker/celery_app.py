@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.signals import worker_process_init
 
 from app.config import get_settings
 
@@ -19,3 +20,12 @@ celery_app.conf.update(
     accept_content=["json"],
     timezone="UTC",
 )
+
+
+@worker_process_init.connect
+def _preload_models(**_kwargs) -> None:
+    # Load the models once when each worker process starts, so the first task
+    # is not slowed down by model loading.
+    from app.services.ingest_service import get_ingest_service
+
+    get_ingest_service()

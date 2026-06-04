@@ -1,7 +1,7 @@
 [project]
 name = "rag-api"
 version = "0.1.0"
-description = "API de RAG productivo: ingesta de PDFs, retrieval con re-ranking y generación con Claude."
+description = "RAG API: PDF ingestion, retrieval with re-ranking, and answer generation with Claude."
 readme = "README.md"
 requires-python = ">=3.12"
 
@@ -16,6 +16,7 @@ dependencies = [
     "llama-index-embeddings-huggingface>=0.5",
     # --- IA local: embeddings + re-ranking ---
     "sentence-transformers>=3.4",
+    "torch>=2.2",
     # --- Base vectorial ---
     "qdrant-client>=1.13",
     # --- LLM generador ---
@@ -35,6 +36,14 @@ dev = [
     "httpx>=0.28",
     "ruff>=0.15.15",
 ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
